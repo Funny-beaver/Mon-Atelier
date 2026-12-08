@@ -3,33 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mon atelier à idées</title>
+<title>(Johnny) All'idée</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#b4472a">
+<link rel="icon" href="pelote-192.png">
+<meta name="theme-color" content="#e8457c">
 <style>
-:root{--bg:#f6f3ee;--card:#fff;--ink:#25211d;--mut:#756c62;--line:#ded7cc;--acc:#b4472a;--on:#fff;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#191715;--card:#24211e;--ink:#f0ebe4;--mut:#a89f94;--line:#3b3631;--acc:#e8805f;--on:#1d120e}}
+:root{--bg:#fff6ee;--card:#fffdfb;--ink:#3b2147;--mut:#7d6487;--line:#efc9d6;--acc:#c92f66;--on:#fff;--vio:#7b4bc4;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#231629;--card:#302038;--ink:#fbeef6;--mut:#c5aecd;--line:#5b3d66;--acc:#ff86ad;--on:#34101f;--vio:#bd9af5}}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:1000px;margin:auto;padding:16px}
-button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
-button{cursor:pointer}.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
-button:disabled{opacity:.5}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 ui-rounded,system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px 16px 96px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;min-width:0;min-height:44px}
+button{cursor:pointer}.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
 </style>
 </head>
 <body>
 <main>
-<style>header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}h1{font-size:1.5rem;margin:0;flex:1 1 220px}</style>
-<header><h1>Mon atelier à idées ✂️</h1><button id="rand">🎲 Je fais quoi ?</button><button class="pri" id="add" disabled>+ Idée</button></header>
+<style>header{display:flex;gap:10px;align-items:center}header img{width:60px;height:60px;border-radius:20px;transform:rotate(-6deg)}h1{font:700 1.9rem/1.1 cursive;margin:0;flex:1;color:var(--acc)}#add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2;border-radius:99px;padding:14px 22px;box-shadow:0 6px 18px #0004}#rand{width:100%;margin-top:12px;background:#ffd34d;border-color:#f59f2c;color:#3b2147;font-weight:700}</style>
+<header><img src="pelote-192.png" alt=""><h1>(Johnny) All'idée</h1></header>
+<button id="rand">🎲 Je fais quoi ?</button><button class="pri" id="add" disabled>+ Idée</button>
 <style>.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:14px 0}#q{grid-column:1/-1}#msg{color:var(--mut)}</style>
 <div class="filters">
 <input id="q" type="search" placeholder="Rechercher…" aria-label="Rechercher">
 <select id="fType" aria-label="Activité"></select><select id="fDiff" aria-label="Difficulté"></select><select id="fTime" aria-label="Temps"></select><select id="fStat" aria-label="Statut"></select><select id="fGift" aria-label="Cadeau"></select>
 </div>
+<style>#blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:8px 0 20px}#blocks button{display:grid;justify-items:center;gap:2px;padding:14px 8px;color:#3b2147;border:2px dashed #3b214766;border-radius:26px;box-shadow:0 4px 0 #3b214722;font-weight:700}#blocks button span{font-size:2rem}#blocks button small{font-weight:400}#back{margin-bottom:8px}h2.sec{font:700 1.5rem cursive;margin:8px 0;color:var(--vio)}</style>
+<h2 class="sec" id="secB">Pioche une activité</h2><div id="blocks"></div>
+<button id="back" hidden>← Toutes les activités</button>
 <p id="msg">Chargement…</p>
-<style>#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.c{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.c img{width:100%;height:170px;object-fit:cover}.b{padding:12px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.b h2{font-size:1.05rem;margin:0}.b p{margin:0;color:var(--mut);white-space:pre-wrap}.tags{display:flex;flex-wrap:wrap;gap:4px}.tags span{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.b a{color:var(--acc);font-weight:600}</style>
+<style>#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.c{background:var(--card);border:2px dashed var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}.c img{width:100%;height:170px;object-fit:cover}.b{padding:12px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.b h2{font-size:1.05rem;margin:0}.b p{margin:0;color:var(--mut);white-space:pre-wrap}.tags{display:flex;flex-wrap:wrap;gap:4px}.tags span{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.b a{color:var(--acc);font-weight:600}</style>
 <div id="list"></div>
 <style>dialog{width:min(520px,94vw);max-height:92vh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px}dialog::backdrop{background:#0008}form{display:grid;gap:10px}label{display:grid;gap:4px;font-size:.9rem;color:var(--mut)}label.chk{display:flex;gap:8px;align-items:center}#err{color:var(--acc);margin:0}</style>
 <dialog id="dlg"><form id="form">
@@ -75,15 +78,23 @@ function card(i){const c=el("article","","c"),b=el("div","","b");
  const r=el("div","","row");
  if(/^https:\/\//.test(i.url||"")){const a=el("a","Voir l'inspi ↗");a.href=i.url;a.target="_blank";a.rel="noopener";r.append(a)}
  const e=el("button","Modifier");e.onclick=()=>open(i);r.append(e);b.append(r);c.append(b);return c}
-function render(){const s=shown();$("list").replaceChildren(...s.map(card));
+const ICO=["🪚","🏡","🧵","🧶","🎨","✂️","💍","♻️","🌱","✨"],COL=["#ffc2d6","#ffb3a1","#d9c2ff","#ffc98a","#ffe680"];
+function blocks(){const extra=[...new Set(ideas.map(i=>i.type).filter(t=>t&&!L.type.includes(t)))];
+ $("blocks").replaceChildren(...[...L.type,...extra].map((t,n)=>{const c=ideas.filter(i=>i.type===t).length,b=el("button");b.type="button";b.style.background=COL[n%COL.length];
+  b.append(el("span",ICO[L.type.indexOf(t)]||"✨"),t,el("small",c+(c>1?" idées":" idée")));
+  b.onclick=()=>{if(![...$("fType").options].some(o=>o.value===t))opt($("fType"),t,t);$("fType").value=t;render();scrollTo(0,0)};return b}))}
+const filtering=()=>["q","fType","fDiff","fTime","fStat","fGift"].some(f=>$(f).value);
+function home(on){$("blocks").hidden=$("secB").hidden=!on;$("back").hidden=on}
+$("back").onclick=()=>{["q","fType","fDiff","fTime","fStat","fGift"].forEach(f=>$(f).value="");render()};
+function render(){blocks();home(!filtering());const s=shown();$("list").replaceChildren(...s.map(card));
  $("msg").textContent=!ideas.length?"Ton atelier est vide : ajoute ta première idée avec « + Idée ».":!s.length?"Aucune idée avec ces filtres.":s.length+" idée(s)"}
 document.querySelector(".filters").addEventListener("input",render);
 $("rand").onclick=()=>{const s=shown().filter(i=>i.stat!=="Fait ✅");if(!s.length){$("msg").textContent="Rien à tirer au sort avec ces filtres.";return}
- const i=s[Math.random()*s.length|0];$("list").replaceChildren(card(i));$("msg").textContent="Et si tu faisais ça ? (touche un filtre pour tout revoir)"};
+ const i=s[Math.random()*s.length|0];home(false);$("list").replaceChildren(card(i));$("msg").textContent="Et si tu faisais ça ? "};
 function open(i){cur=i;$("form").reset();$("err").textContent="";$("save").disabled=false;
  for(const k of ["url","title","type","diff","time","notes","who"])$(k).value=i?.[k]||"";
- $("stat").value=i?.stat||L.stat[0];$("gift").checked=!!i?.gift;$("whoL").hidden=!i?.gift;
- $("del").hidden=!i;$("del").textContent="Supprimer";$("dlg").showModal()}
+ $("stat").value=i?.stat||L.stat[0];if(!i)$("type").value=$("fType").value;$("gift").checked=!!i?.gift;$("whoL").hidden=!i?.gift;
+ if(i?.type&&!L.type.includes(i.type)){opt($("type"),i.type,i.type);$("type").value=i.type}$("del").hidden=!i;$("del").textContent="Supprimer";$("dlg").showModal()}
 $("add").onclick=()=>open(null);$("cancel").onclick=()=>$("dlg").close();
 $("gift").onchange=()=>$("whoL").hidden=!$("gift").checked;
 async function shrink(file){const bm=await createImageBitmap(file),k=Math.min(1,1200/Math.max(bm.width,bm.height)),c=el("canvas");
