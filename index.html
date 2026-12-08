@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon atelier à idées</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#b4472a">
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#25211d;--mut:#756c62;--line:#ded7cc;--acc:#b4472a;--on:#fff;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#191715;--card:#24211e;--ink:#f0ebe4;--mut:#a89f94;--line:#3b3631;--acc:#e8805f;--on:#1d120e}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+button{cursor:pointer}.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+button:disabled{opacity:.5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}h1{font-size:1.5rem;margin:0;flex:1 1 220px}</style>
+<header><h1>Mon atelier à idées ✂️</h1><button id="rand">🎲 Je fais quoi ?</button><button class="pri" id="add" disabled>+ Idée</button></header>
+<style>.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:14px 0}#q{grid-column:1/-1}#msg{color:var(--mut)}</style>
+<div class="filters">
+<input id="q" type="search" placeholder="Rechercher…" aria-label="Rechercher">
+<select id="fType" aria-label="Activité"></select><select id="fDiff" aria-label="Difficulté"></select><select id="fTime" aria-label="Temps"></select><select id="fStat" aria-label="Statut"></select><select id="fGift" aria-label="Cadeau"></select>
+</div>
+<p id="msg">Chargement…</p>
+<style>#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.c{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.c img{width:100%;height:170px;object-fit:cover}.b{padding:12px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.b h2{font-size:1.05rem;margin:0}.b p{margin:0;color:var(--mut);white-space:pre-wrap}.tags{display:flex;flex-wrap:wrap;gap:4px}.tags span{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.b a{color:var(--acc);font-weight:600}</style>
+<div id="list"></div>
+<style>dialog{width:min(520px,94vw);max-height:92vh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px}dialog::backdrop{background:#0008}form{display:grid;gap:10px}label{display:grid;gap:4px;font-size:.9rem;color:var(--mut)}label.chk{display:flex;gap:8px;align-items:center}#err{color:var(--acc);margin:0}</style>
+<dialog id="dlg"><form id="form">
+<label>Lien (Pinterest, Insta, TikTok…)<input id="url" placeholder="Colle le lien ici"></label>
+<label>Titre<input id="title" maxlength="120" placeholder="Ex. : étagère en palette"></label>
+<label>Photo ou capture<input id="photo" type="file" accept="image/*"></label>
+<label>Activité<select id="type"></select></label>
+<label>Difficulté<select id="diff"></select></label>
+<label>Temps<select id="time"></select></label>
+<label>Statut<select id="stat"></select></label>
+<label class="chk"><input id="gift" type="checkbox"> 🎁 Idée cadeau</label>
+<label id="whoL" hidden>Pour qui ?<input id="who" maxlength="40"></label>
+<label>Notes<textarea id="notes" rows="3" maxlength="3000"></textarea></label>
+<p id="err" role="alert"></p>
+<div class="row"><button class="pri" id="save">Enregistrer</button><button type="button" id="cancel">Annuler</button><button type="button" id="del">Supprimer</button></div>
+</form></dialog>
+<p class="row" style="margin-top:24px"><button id="exp">💾 Sauvegarder</button><label class="chk">Restaurer <input id="imp" type="file" accept=".json,application/json"></label></p>
+<p style="color:var(--mut);font-size:.85rem">Tes idées restent sur cet appareil. Pense à sauvegarder de temps en temps.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const L={type:["Bois / bricolage","Déco","Couture","Crochet / tricot","Peinture / dessin","Papier / carterie","Bijoux","Récup'","Jardin","Autre"],diff:["Facile","Moyen","Costaud"],time:["Moins d'1 h","1 à 3 h","Une journée","Un week-end ou plus"],stat:["À tester","En cours","Fait ✅"]};
+const opt=(sel,v,t)=>sel.add(new Option(t,v));
+for(const [k,f,all] of [["type","fType","Toutes activités"],["diff","fDiff","Toute difficulté"],["time","fTime","Toute durée"],["stat","fStat","Tous statuts"]]){
+ opt($(f),"",all);if(k!=="stat")opt($(k),"","À préciser");
+ L[k].forEach(v=>{opt($(f),v,v);opt($(k),v,v)});
+}
+let ideas=[],cur=null,idb;
+const done=r=>new Promise((ok,ko)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const tx=(mode,fn)=>new Promise((ok,ko)=>{const t=idb.transaction("ideas",mode),r=fn(t.objectStore("ideas"));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>ko(t.error)});
+async function load(){ideas=(await tx("readonly",s=>s.getAll())).sort((a,b)=>b.created-a.created);gifts();render()}
+function gifts(){const s=$("fGift"),v=s.value;s.length=0;opt(s,"","Cadeau ou pas");opt(s,"*","🎁 Cadeaux");
+ [...new Set(ideas.filter(i=>i.gift&&i.who).map(i=>i.who))].sort().forEach(w=>opt(s,"="+w,"🎁 Pour "+w));s.value=v;if(s.selectedIndex<0)s.value=""}
+function shown(){const q=$("q").value.toLowerCase(),g=$("fGift").value;
+ return ideas.filter(i=>[["type","fType"],["diff","fDiff"],["time","fTime"],["stat","fStat"]].every(([k,f])=>!$(f).value||i[k]===$(f).value)
+ &&(!g||(i.gift&&(g==="*"||i.who===g.slice(1))))&&(!q||[i.title,i.notes,i.who,i.url].join(" ").toLowerCase().includes(q)))}
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e};
+function card(i){const c=el("article","","c"),b=el("div","","b");
+ if(i.img){const m=el("img");m.src=i.img;m.alt="";m.loading="lazy";c.append(m)}
+ b.append(el("h2",i.title||"Sans titre"));const t=el("div","","tags");
+ [i.type,i.diff,i.time,i.stat,i.gift?"🎁 "+(i.who||"cadeau"):""].filter(Boolean).forEach(x=>t.append(el("span",x)));b.append(t);
+ if(i.notes)b.append(el("p",i.notes));
+ const r=el("div","","row");
+ if(/^https:\/\//.test(i.url||"")){const a=el("a","Voir l'inspi ↗");a.href=i.url;a.target="_blank";a.rel="noopener";r.append(a)}
+ const e=el("button","Modifier");e.onclick=()=>open(i);r.append(e);b.append(r);c.append(b);return c}
+function render(){const s=shown();$("list").replaceChildren(...s.map(card));
+ $("msg").textContent=!ideas.length?"Ton atelier est vide : ajoute ta première idée avec « + Idée ».":!s.length?"Aucune idée avec ces filtres.":s.length+" idée(s)"}
+document.querySelector(".filters").addEventListener("input",render);
+$("rand").onclick=()=>{const s=shown().filter(i=>i.stat!=="Fait ✅");if(!s.length){$("msg").textContent="Rien à tirer au sort avec ces filtres.";return}
+ const i=s[Math.random()*s.length|0];$("list").replaceChildren(card(i));$("msg").textContent="Et si tu faisais ça ? (touche un filtre pour tout revoir)"};
+function open(i){cur=i;$("form").reset();$("err").textContent="";$("save").disabled=false;
+ for(const k of ["url","title","type","diff","time","notes","who"])$(k).value=i?.[k]||"";
+ $("stat").value=i?.stat||L.stat[0];$("gift").checked=!!i?.gift;$("whoL").hidden=!i?.gift;
+ $("del").hidden=!i;$("del").textContent="Supprimer";$("dlg").showModal()}
+$("add").onclick=()=>open(null);$("cancel").onclick=()=>$("dlg").close();
+$("gift").onchange=()=>$("whoL").hidden=!$("gift").checked;
+async function shrink(file){const bm=await createImageBitmap(file),k=Math.min(1,1200/Math.max(bm.width,bm.height)),c=el("canvas");
+ c.width=bm.width*k;c.height=bm.height*k;c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+ return c.toDataURL("image/jpeg",.82)}
+$("form").onsubmit=async ev=>{ev.preventDefault();
+ const raw=$("url").value.trim();let url="";
+ if(raw){const m=raw.match(/https?:\/\/\S+/);url=m?m[0].replace(/^http:/,"https:"):/^[\w-]+(\.[\w-]+)+\/?\S*$/.test(raw)?"https://"+raw:"";
+  if(!url){$("err").textContent="Ce lien ne semble pas valide.";return}}
+ const f=$("photo").files[0],d={url,gift:$("gift").checked,created:cur?.created||Date.now(),img:cur?.img||""};
+ for(const k of ["title","type","diff","time","stat","notes","who"])d[k]=$(k).value.trim();
+ if(!url&&!d.title&&!d.notes&&!f&&!d.img){$("err").textContent="Ajoute au moins un lien, un titre ou une photo.";return}
+ $("save").disabled=true;
+ try{if(f)d.img=await shrink(f);d.id=cur?.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  await tx("readwrite",s=>s.put(d));await load();$("dlg").close()}
+ catch(e){$("err").textContent="Échec de l'enregistrement, réessaie."+(f?" Si ça bloque, essaie sans la photo.":"");$("save").disabled=false}};
+$("del").onclick=async()=>{if($("del").textContent==="Supprimer"){$("del").textContent="Confirmer la suppression";return}
+ try{await tx("readwrite",s=>s.delete(cur.id));await load();$("dlg").close()}catch(e){$("err").textContent="Suppression impossible, réessaie."}};
+$("exp").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(ideas)],{type:"application/json"}));
+ a.download="atelier-sauvegarde-"+new Date().toISOString().slice(0,10)+".json";a.click()};
+$("imp").onchange=async()=>{try{const list=JSON.parse(await $("imp").files[0].text());
+  if(!Array.isArray(list)||!list.every(i=>i&&typeof i.id==="string"&&(!i.img||String(i.img).startsWith("data:image/"))))throw 0;
+  await tx("readwrite",s=>{list.forEach(i=>s.put(i))});await load();$("msg").textContent=list.length+" idée(s) restaurée(s)."}
+ catch(e){$("msg").textContent="Ce fichier de sauvegarde n'est pas lisible."}$("imp").value=""};
+(async()=>{
+ try{const r=indexedDB.open("atelier",1);r.onupgradeneeded=()=>r.result.createObjectStore("ideas",{keyPath:"id"});idb=await done(r);await load();$("add").disabled=false}
+ catch(e){$("msg").textContent="Impossible d'ouvrir le stockage du téléphone.";return}
+ navigator.storage?.persist?.();
+ const p=new URLSearchParams(location.search),txt=[p.get("url"),p.get("text"),p.get("title")].filter(Boolean).join(" ");
+ if(txt){const link=(txt.match(/https?:\/\/\S+/)||[""])[0];open(null);$("url").value=link;
+  $("title").value=(p.get("title")||p.get("text")||"").replace(/https?:\/\/\S+/g,"").trim().slice(0,120);
+  history.replaceState(null,"",location.pathname)}
+})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
