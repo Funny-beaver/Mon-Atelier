@@ -8,7 +8,7 @@
 <link rel="icon" href="pelote-192.png">
 <meta name="theme-color" content="#e8457c">
 <style>
-:root{--bg:#fff;--card:#fffdfb;--ink:#3b2147;--mut:#7d6487;--line:#2b1240;--acc:#d6126b;--on:#fff;--vio:#3b0a75;color-scheme:light}
+:root{--bg:#fbf9ff;--card:#fffdfb;--ink:#3b2147;--mut:#7d6487;--line:#e7e0f2;--acc:#7a3fd1;--on:#fff;--vio:#3b0a75;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 ui-rounded,system-ui,sans-serif}
 main{max-width:1000px;margin:auto;padding:16px 16px 96px}
@@ -28,7 +28,12 @@ label.chk{flex-wrap:wrap;max-width:100%}#imp{max-width:100%}
 <input id="q" type="search" placeholder="Rechercher…" aria-label="Rechercher">
 <select id="fType" aria-label="Activité"></select><select id="fDiff" aria-label="Difficulté"></select><select id="fTime" aria-label="Temps"></select><select id="fStat" aria-label="Statut"></select><select id="fGift" aria-label="Cadeau"></select>
 </div>
-<style>#blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:8px 0 20px}#blocks button{display:grid;justify-items:center;gap:2px;padding:14px 8px;color:#3b2147;border:2px solid #2b1240;border-radius:12px;box-shadow:5px 5px 0 #2b1240;font-weight:900}#blocks button span{font-size:2rem}#blocks button small{font-weight:400}#back{margin-bottom:8px}h2.sec{font:900 1.5rem system-ui,sans-serif;margin:8px 0;color:var(--vio)}</style>
+<style>#blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:8px 0 20px}
+#blocks button{position:relative;overflow:hidden;height:180px;padding:12px;border:0;border-radius:18px;text-align:left;color:#25163a;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 2px 10px #3b214714}
+#blocks b{font-size:1.05rem;font-weight:600;line-height:1.2}#blocks small{opacity:.75}
+.vis{position:absolute;left:22%;top:50%;right:0;bottom:0;background:#fff;border-radius:14px 0 0 0;box-shadow:0 0 14px #3b214722;display:grid;place-items:center;font-size:2.8rem;overflow:hidden}
+.vis img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+#back{margin-bottom:8px}h2.sec{font:600 1.35rem system-ui,sans-serif;margin:12px 0 8px}</style>
 <h2 class="sec" id="secB">Pioche une activité</h2><div id="blocks"></div>
 <button id="back" hidden>← Toutes les activités</button>
 <p id="msg">Chargement…</p>
@@ -53,11 +58,11 @@ label.chk{flex-wrap:wrap;max-width:100%}#imp{max-width:100%}
 <p style="color:var(--mut);font-size:.85rem">Tes idées restent sur cet appareil. Pense à sauvegarder de temps en temps.</p>
 </main>
 <style>
-header{background:linear-gradient(110deg,#7b2ff7,#d6126b 55%,#e06a00);margin:-16px -16px 0;padding:18px 16px}
-header h1{font:900 1.8rem/1.1 system-ui,sans-serif;color:#fff}
-button,input,select,textarea{border-radius:10px}
-#rand{background:#ffd600;border-color:#2b1240;box-shadow:4px 4px 0 #2b1240}
-.pri{border-color:#2b1240}#add{border-radius:12px;box-shadow:4px 4px 0 #2b1240}
+header{background:linear-gradient(120deg,#e6d4ff,#ffd9e6 55%,#ffe6cc);margin:-16px -16px 0;padding:18px 16px}
+header h1{font:600 1.7rem/1.15 system-ui,sans-serif;color:var(--ink)}header img{transform:none}
+#rand{background:linear-gradient(120deg,#fff3b8,#ffe0c2);border-color:transparent}
+#add{box-shadow:0 6px 18px #6b3fc455}
+.c{border:0;border-radius:18px;box-shadow:0 3px 16px #3b214718}
 </style>
 <script>
 const $=id=>document.getElementById(id);
@@ -85,10 +90,12 @@ function card(i){const c=el("article","","c"),b=el("div","","b");
  const r=el("div","","row");
  if(/^https:\/\//.test(i.url||"")){const a=el("a","Voir l'inspi ↗");a.href=i.url;a.target="_blank";a.rel="noopener";r.append(a)}
  const e=el("button","Modifier");e.onclick=()=>open(i);r.append(e);b.append(r);c.append(b);return c}
-const ICO=["🏺", "🕯️", "💧", "📿", "🧵", "🧶", "🪡", "🎨", "🪟", "🟣", "✂️", "🪢", "🌱", "🍶", "✨"],COL=[["#ff5fa2", "#2b1240"], ["#ff7a66", "#2b1240"], ["#b58cff", "#2b1240"], ["#ff9f1c", "#2b1240"], ["#ffe01f", "#2b1240"], ["#12805c", "#fff"], ["#1f5fd6", "#fff"], ["#8c1c3f", "#fff"], ["#2ed3c6", "#2b1240"], ["#b6e63e", "#2b1240"], ["#5b2a9d", "#fff"], ["#ffb3c7", "#2b1240"], ["#0e6b75", "#fff"], ["#a8470f", "#fff"], ["#8fd0ff", "#2b1240"]];
+const ICO=["🏺", "🕯️", "💧", "📿", "🧵", "🧶", "🪡", "🎨", "🪟", "🟣", "✂️", "🪢", "🌱", "🍶", "✨"],COL=["linear-gradient(180deg,#a9d3ff,#dcecff)", "linear-gradient(180deg,#d3a8ff,#ecdcff)", "linear-gradient(180deg,#9fe0e4,#d5f3f4)", "linear-gradient(180deg,#ffc29c,#ffe3d2)", "linear-gradient(180deg,#fbc4ee,#fde6f8)", "linear-gradient(180deg,#b9efcf,#e0f8e9)", "linear-gradient(180deg,#d8f57a,#effbc4)", "linear-gradient(180deg,#ffe58a,#fff3c4)"];
 function blocks(){const extra=[...new Set(ideas.map(i=>i.type).filter(t=>t&&!L.type.includes(t)))];
- $("blocks").replaceChildren(...[...L.type,...extra].map((t,n)=>{const c=ideas.filter(i=>i.type===t).length,b=el("button");b.type="button";[b.style.background,b.style.color]=COL[n%COL.length];
-  b.append(el("span",ICO[L.type.indexOf(t)]||"✨"),t,el("small",c+(c>1?" idées":" idée")));
+ $("blocks").replaceChildren(...[...L.type,...extra].map((t,n)=>{const c=ideas.filter(i=>i.type===t).length,b=el("button");b.type="button";b.style.background=COL[n%COL.length];
+  const v=el("span",ICO[L.type.indexOf(t)]||"✨","vis"),ph=ideas.find(i=>i.type===t&&i.img);
+  if(ph){const m=el("img");m.src=ph.img;m.alt="";v.replaceChildren(m)}
+  b.append(el("b",t),el("small",c+(c>1?" idées":" idée")),v);
   b.onclick=()=>{if(![...$("fType").options].some(o=>o.value===t))opt($("fType"),t,t);$("fType").value=t;render();scrollTo(0,0)};return b}))}
 const filtering=()=>["q","fType","fDiff","fTime","fStat","fGift"].some(f=>$(f).value);
 function home(on){$("blocks").hidden=$("secB").hidden=!on;$("back").hidden=on}
