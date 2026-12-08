@@ -15,6 +15,7 @@ main{max-width:1000px;margin:auto;padding:16px 16px 96px}
 button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;min-width:0;min-height:44px}
 button{cursor:pointer}.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
 button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+label.chk{flex-wrap:wrap;max-width:100%}#imp{max-width:100%}
 </style>
 </head>
 <body>
@@ -60,7 +61,7 @@ button,input,select,textarea{border-radius:10px}
 </style>
 <script>
 const $=id=>document.getElementById(id);
-const L={type:["Bois / bricolage","Déco","Couture","Crochet / tricot","Peinture / dessin","Papier / carterie","Bijoux","Récup'","Jardin","Autre"],diff:["Facile","Moyen","Costaud"],time:["Moins d'1 h","1 à 3 h","Une journée","Un week-end ou plus"],stat:["À tester","En cours","Fait ✅"]};
+const L={type:["Argile", "Cire / bougie", "Résine", "Perles", "Couture", "Crochet", "Broderie", "Dessin / aquarelle / peinture", "Window color", "Perles Hama", "Papier / carton", "Macramé", "Jardin", "Céramique", "Divers / autre"],diff:["Facile","Moyen","Costaud"],time:["Moins d'1 h","1 à 3 h","Une journée","Un week-end ou plus"],stat:["À tester","En cours","Fait ✅"]};
 const opt=(sel,v,t)=>sel.add(new Option(t,v));
 for(const [k,f,all] of [["type","fType","Toutes activités"],["diff","fDiff","Toute difficulté"],["time","fTime","Toute durée"],["stat","fStat","Tous statuts"]]){
  opt($(f),"",all);if(k!=="stat")opt($(k),"","À préciser");
@@ -84,7 +85,7 @@ function card(i){const c=el("article","","c"),b=el("div","","b");
  const r=el("div","","row");
  if(/^https:\/\//.test(i.url||"")){const a=el("a","Voir l'inspi ↗");a.href=i.url;a.target="_blank";a.rel="noopener";r.append(a)}
  const e=el("button","Modifier");e.onclick=()=>open(i);r.append(e);b.append(r);c.append(b);return c}
-const ICO=["🪚","🏡","🧵","🧶","🎨","✂️","💍","♻️","🌱","✨"],COL=[["#ff5fa2","#2b1240"],["#ff7a66","#2b1240"],["#b58cff","#2b1240"],["#ff9f1c","#2b1240"],["#ffe01f","#2b1240"],["#12805c","#fff"],["#1f5fd6","#fff"],["#8c1c3f","#fff"],["#2ed3c6","#2b1240"],["#b6e63e","#2b1240"]];
+const ICO=["🏺", "🕯️", "💧", "📿", "🧵", "🧶", "🪡", "🎨", "🪟", "🟣", "✂️", "🪢", "🌱", "🍶", "✨"],COL=[["#ff5fa2", "#2b1240"], ["#ff7a66", "#2b1240"], ["#b58cff", "#2b1240"], ["#ff9f1c", "#2b1240"], ["#ffe01f", "#2b1240"], ["#12805c", "#fff"], ["#1f5fd6", "#fff"], ["#8c1c3f", "#fff"], ["#2ed3c6", "#2b1240"], ["#b6e63e", "#2b1240"], ["#5b2a9d", "#fff"], ["#ffb3c7", "#2b1240"], ["#0e6b75", "#fff"], ["#a8470f", "#fff"], ["#8fd0ff", "#2b1240"]];
 function blocks(){const extra=[...new Set(ideas.map(i=>i.type).filter(t=>t&&!L.type.includes(t)))];
  $("blocks").replaceChildren(...[...L.type,...extra].map((t,n)=>{const c=ideas.filter(i=>i.type===t).length,b=el("button");b.type="button";[b.style.background,b.style.color]=COL[n%COL.length];
   b.append(el("span",ICO[L.type.indexOf(t)]||"✨"),t,el("small",c+(c>1?" idées":" idée")));
