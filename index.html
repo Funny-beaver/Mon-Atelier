@@ -8,8 +8,7 @@
 <link rel="icon" href="pelote-192.png">
 <meta name="theme-color" content="#e8457c">
 <style>
-:root{--bg:#fff6ee;--card:#fffdfb;--ink:#3b2147;--mut:#7d6487;--line:#efc9d6;--acc:#c92f66;--on:#fff;--vio:#7b4bc4;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#231629;--card:#302038;--ink:#fbeef6;--mut:#c5aecd;--line:#5b3d66;--acc:#ff86ad;--on:#34101f;--vio:#bd9af5}}
+:root{--bg:#fff;--card:#fffdfb;--ink:#3b2147;--mut:#7d6487;--line:#2b1240;--acc:#d6126b;--on:#fff;--vio:#3b0a75;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 ui-rounded,system-ui,sans-serif}
 main{max-width:1000px;margin:auto;padding:16px 16px 96px}
@@ -28,11 +27,11 @@ button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--vio);outline-o
 <input id="q" type="search" placeholder="Rechercher…" aria-label="Rechercher">
 <select id="fType" aria-label="Activité"></select><select id="fDiff" aria-label="Difficulté"></select><select id="fTime" aria-label="Temps"></select><select id="fStat" aria-label="Statut"></select><select id="fGift" aria-label="Cadeau"></select>
 </div>
-<style>#blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:8px 0 20px}#blocks button{display:grid;justify-items:center;gap:2px;padding:14px 8px;color:#3b2147;border:2px dashed #3b214766;border-radius:26px;box-shadow:0 4px 0 #3b214722;font-weight:700}#blocks button span{font-size:2rem}#blocks button small{font-weight:400}#back{margin-bottom:8px}h2.sec{font:700 1.5rem cursive;margin:8px 0;color:var(--vio)}</style>
+<style>#blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:8px 0 20px}#blocks button{display:grid;justify-items:center;gap:2px;padding:14px 8px;color:#3b2147;border:2px solid #2b1240;border-radius:12px;box-shadow:5px 5px 0 #2b1240;font-weight:900}#blocks button span{font-size:2rem}#blocks button small{font-weight:400}#back{margin-bottom:8px}h2.sec{font:900 1.5rem system-ui,sans-serif;margin:8px 0;color:var(--vio)}</style>
 <h2 class="sec" id="secB">Pioche une activité</h2><div id="blocks"></div>
 <button id="back" hidden>← Toutes les activités</button>
 <p id="msg">Chargement…</p>
-<style>#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.c{background:var(--card);border:2px dashed var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}.c img{width:100%;height:170px;object-fit:cover}.b{padding:12px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.b h2{font-size:1.05rem;margin:0}.b p{margin:0;color:var(--mut);white-space:pre-wrap}.tags{display:flex;flex-wrap:wrap;gap:4px}.tags span{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.b a{color:var(--acc);font-weight:600}</style>
+<style>#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.c{background:var(--card);border:2px solid var(--line);border-radius:12px;box-shadow:5px 5px 0 var(--line);overflow:hidden;display:flex;flex-direction:column}.c img{width:100%;height:170px;object-fit:cover}.b{padding:12px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.b h2{font-size:1.05rem;margin:0}.b p{margin:0;color:var(--mut);white-space:pre-wrap}.tags{display:flex;flex-wrap:wrap;gap:4px}.tags span{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.b a{color:var(--acc);font-weight:600}</style>
 <div id="list"></div>
 <style>dialog{width:min(520px,94vw);max-height:92vh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px}dialog::backdrop{background:#0008}form{display:grid;gap:10px}label{display:grid;gap:4px;font-size:.9rem;color:var(--mut)}label.chk{display:flex;gap:8px;align-items:center}#err{color:var(--acc);margin:0}</style>
 <dialog id="dlg"><form id="form">
@@ -52,6 +51,13 @@ button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--vio);outline-o
 <p class="row" style="margin-top:24px"><button id="exp">💾 Sauvegarder</button><label class="chk">Restaurer <input id="imp" type="file" accept=".json,application/json"></label></p>
 <p style="color:var(--mut);font-size:.85rem">Tes idées restent sur cet appareil. Pense à sauvegarder de temps en temps.</p>
 </main>
+<style>
+header{background:linear-gradient(110deg,#7b2ff7,#d6126b 55%,#e06a00);margin:-16px -16px 0;padding:18px 16px}
+header h1{font:900 1.8rem/1.1 system-ui,sans-serif;color:#fff}
+button,input,select,textarea{border-radius:10px}
+#rand{background:#ffd600;border-color:#2b1240;box-shadow:4px 4px 0 #2b1240}
+.pri{border-color:#2b1240}#add{border-radius:12px;box-shadow:4px 4px 0 #2b1240}
+</style>
 <script>
 const $=id=>document.getElementById(id);
 const L={type:["Bois / bricolage","Déco","Couture","Crochet / tricot","Peinture / dessin","Papier / carterie","Bijoux","Récup'","Jardin","Autre"],diff:["Facile","Moyen","Costaud"],time:["Moins d'1 h","1 à 3 h","Une journée","Un week-end ou plus"],stat:["À tester","En cours","Fait ✅"]};
@@ -78,9 +84,9 @@ function card(i){const c=el("article","","c"),b=el("div","","b");
  const r=el("div","","row");
  if(/^https:\/\//.test(i.url||"")){const a=el("a","Voir l'inspi ↗");a.href=i.url;a.target="_blank";a.rel="noopener";r.append(a)}
  const e=el("button","Modifier");e.onclick=()=>open(i);r.append(e);b.append(r);c.append(b);return c}
-const ICO=["🪚","🏡","🧵","🧶","🎨","✂️","💍","♻️","🌱","✨"],COL=["#ffc2d6","#ffb3a1","#d9c2ff","#ffc98a","#ffe680"];
+const ICO=["🪚","🏡","🧵","🧶","🎨","✂️","💍","♻️","🌱","✨"],COL=[["#ff5fa2","#2b1240"],["#ff7a66","#2b1240"],["#b58cff","#2b1240"],["#ff9f1c","#2b1240"],["#ffe01f","#2b1240"],["#12805c","#fff"],["#1f5fd6","#fff"],["#8c1c3f","#fff"],["#2ed3c6","#2b1240"],["#b6e63e","#2b1240"]];
 function blocks(){const extra=[...new Set(ideas.map(i=>i.type).filter(t=>t&&!L.type.includes(t)))];
- $("blocks").replaceChildren(...[...L.type,...extra].map((t,n)=>{const c=ideas.filter(i=>i.type===t).length,b=el("button");b.type="button";b.style.background=COL[n%COL.length];
+ $("blocks").replaceChildren(...[...L.type,...extra].map((t,n)=>{const c=ideas.filter(i=>i.type===t).length,b=el("button");b.type="button";[b.style.background,b.style.color]=COL[n%COL.length];
   b.append(el("span",ICO[L.type.indexOf(t)]||"✨"),t,el("small",c+(c>1?" idées":" idée")));
   b.onclick=()=>{if(![...$("fType").options].some(o=>o.value===t))opt($("fType"),t,t);$("fType").value=t;render();scrollTo(0,0)};return b}))}
 const filtering=()=>["q","fType","fDiff","fTime","fStat","fGift"].some(f=>$(f).value);
