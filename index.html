@@ -151,7 +151,7 @@ $("selType").onchange=()=>{const v=$("selType").value;$("selType").value="";if(v
 $("selStat").onchange=()=>{const v=$("selStat").value;$("selStat").value="";if(v)selApply((i,st)=>{i.stat=v;st.put(i)})};
 $("selDel").onclick=()=>selApply((i,st)=>st.delete(i.id),n=>"Supprimer "+n+" idée(s) ? C'est définitif.");
 function render(){blocks();home(!filtering());const s=shown();$("list").replaceChildren(...s.map(card));
- $("msg").textContent=!ideas.length?"Ton atelier est vide : ajoute ta première idée avec « + Idée ».":!s.length?"Aucune idée avec ces filtres.":s.length+" idée(s)"}
+ $("msg").textContent=!ideas.length?"Ton atelier est vide : ajoute ta première idée avec « + Idée ».":!s.length?"Aucune idée avec ces filtres.":filtering()?s.length+" idée(s)":""}
 $("q").addEventListener("input",render);
 $("rand").onclick=()=>{const s=shown().filter(i=>i.stat!=="Fait ✅");if(!s.length){$("msg").textContent="Rien à tirer au sort avec ces filtres.";return}
  const i=s[Math.random()*s.length|0];panel(false);home(false);scrollTo(0,0);$("list").replaceChildren(card(i));$("msg").textContent="Et si tu faisais ça ? "};
