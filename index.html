@@ -38,12 +38,15 @@ label.chk{flex-wrap:wrap;max-width:100%}#imp{max-width:100%}
 .vis{position:absolute;left:22%;top:50%;right:0;bottom:0;background:#fff;border-radius:14px 0 0 0;box-shadow:0 0 14px #3b214722;display:grid;place-items:center;font-size:2.8rem;overflow:hidden}
 .vis img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 #back{margin-bottom:8px}h2.sec{font:600 1.35rem system-ui,sans-serif;margin:12px 0 8px}</style>
+<button type="button" id="sortBtn" class="pri" hidden style="width:100%;margin:10px 0"></button>
 <h2 class="sec" id="secB">Pioche une activité</h2><div id="blocks"></div>
 <button id="back" hidden>← Toutes les activités</button>
 <p id="msg">Chargement…</p>
 <style>#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.c{background:var(--card);border:2px solid var(--line);border-radius:12px;box-shadow:5px 5px 0 var(--line);overflow:hidden;display:flex;flex-direction:column}.c img{width:100%;height:170px;object-fit:cover}.b{padding:12px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.b h2{font-size:1.05rem;margin:0}.b p{margin:0;color:var(--mut);white-space:pre-wrap}.tags{display:flex;flex-wrap:wrap;gap:4px}.tags span{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.b a{color:var(--acc);font-weight:600}</style>
 <div id="list"></div>
 <style>dialog{width:min(520px,94vw);max-height:92vh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px}dialog::backdrop{background:#0008}form{display:grid;gap:10px}label{display:grid;gap:4px;font-size:.9rem;color:var(--mut)}label.chk{display:flex;gap:8px;align-items:center}#err{color:var(--acc);margin:0}</style>
+<style>#sortDlg{padding:12px}#sortDlg .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#sortCard{display:grid;gap:6px;overflow-wrap:anywhere;min-height:120px}#sortCard img{width:100%;max-height:28vh;object-fit:contain;border-radius:12px;background:#fff}#sortCard h2{font-size:1.05rem;margin:0}#sortCard p{margin:0;color:var(--mut);font-size:.9rem;white-space:pre-wrap;max-height:5.5em;overflow:auto}#sortBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}#sortBtns button{padding:8px;color:#25163a;border:0;font-weight:600;font-size:.88rem}</style>
+<dialog id="sortDlg"><div class="top"><b id="sortCount"></b><button type="button" id="sortClose">Fermer</button></div><div id="sortCard"></div><div id="sortBtns"></div><div class="top"><button type="button" id="sortBack">← Retour</button><button type="button" id="sortSkip">Passer →</button></div></dialog>
 <dialog id="dlg"><form id="form">
 <label>Lien (Pinterest, Insta, TikTok…)<input id="url" placeholder="Colle le lien ici"></label>
 <label>Titre<input id="title" maxlength="120" placeholder="Ex. : étagère en palette"></label>
@@ -104,14 +107,15 @@ function card(i){const c=el("article","","c"),b=el("div","","b");
  if(/^https:\/\//.test(i.url||"")){const a=el("a","Voir l'inspi ↗");a.href=i.url;a.target="_blank";a.rel="noopener";r.append(a)}
  const e=el("button","Modifier");e.onclick=()=>open(i);r.append(e);b.append(r);c.append(b);return c}
 const ICO=["🏺", "🕯️", "💧", "📿", "🧵", "🧶", "🪡", "🎨", "🪟", "🟣", "✂️", "🪢", "🌱", "🍶", "✨"],COL=["linear-gradient(180deg,#a9d3ff,#dcecff)", "linear-gradient(180deg,#d3a8ff,#ecdcff)", "linear-gradient(180deg,#9fe0e4,#d5f3f4)", "linear-gradient(180deg,#ffc29c,#ffe3d2)", "linear-gradient(180deg,#fbc4ee,#fde6f8)", "linear-gradient(180deg,#b9efcf,#e0f8e9)", "linear-gradient(180deg,#d8f57a,#effbc4)", "linear-gradient(180deg,#ffe58a,#fff3c4)"];
-function blocks(){const extra=[...new Set(ideas.map(i=>i.type).filter(t=>t&&!L.type.includes(t)))];
+let nDiv=0;
+function blocks(){nDiv=ideas.filter(i=>i.type==="Divers / autre").length;$("sortBtn").textContent="🗂️ Trier les « Divers / autre » ("+nDiv+")";const extra=[...new Set(ideas.map(i=>i.type).filter(t=>t&&!L.type.includes(t)))];
  $("blocks").replaceChildren(...[...L.type,...extra].map((t,n)=>{const c=ideas.filter(i=>i.type===t).length,b=el("button");b.type="button";b.style.background=COL[n%COL.length];
   const emo=ICO[L.type.indexOf(t)]||"✨",v=el("span",emo,"vis"),ph=ideas.find(i=>i.type===t&&pic(i));
   if(ph){const m=el("img");m.referrerPolicy="no-referrer";m.onerror=()=>{v.textContent=emo};m.src=pic(ph);m.alt="";v.replaceChildren(m)}
   b.append(el("b",t),el("small",c+(c>1?" idées":" idée")),v);
   b.onclick=()=>{sel.type=new Set([t]);chips();render();scrollTo(0,0)};return b}))}
 const filtering=()=>!!$("q").value||Object.values(sel).some(x=>x.size);
-function home(on){$("blocks").hidden=$("secB").hidden=!on;$("back").hidden=on}
+function home(on){$("sortBtn").hidden=!on||!nDiv;$("blocks").hidden=$("secB").hidden=!on;$("back").hidden=on}
 function panel(on){$("panel").hidden=!on;$("q").setAttribute("aria-expanded",on)}
 function clearAll(){$("q").value="";Object.values(sel).forEach(x=>x.clear());chips();render()}
 $("back").onclick=$("homeBtn").onclick=()=>{panel(false);clearAll();scrollTo(0,0)};
@@ -126,6 +130,17 @@ function open(i){cur=i;$("form").reset();$("err").textContent="";$("save").disab
  for(const k of ["url","title","type","diff","time","notes","who"])$(k).value=i?.[k]||"";
  $("stat").value=i?.stat||L.stat[0];if(!i&&sel.type.size===1)$("type").value=[...sel.type][0];$("gift").checked=!!i?.gift;$("whoL").hidden=!i?.gift;
  if(i?.type&&!L.type.includes(i.type)){opt($("type"),i.type,i.type);$("type").value=i.type}$("del").hidden=!i;$("del").textContent="Supprimer";$("dlg").showModal()}
+let sq=[],si=0;
+function sortShow(){if(si>=sq.length){$("sortDlg").close();return}
+ const i=sq[si],c=$("sortCard");$("sortCount").textContent=(si+1)+" / "+sq.length;c.replaceChildren();
+ const src=pic(i);if(src){const m=el("img");m.referrerPolicy="no-referrer";m.onerror=()=>m.remove();m.src=src;m.alt="";c.append(m)}
+ c.append(el("h2",i.title||"Sans titre"));if(i.notes)c.append(el("p",i.notes));
+ if(/^https:\/\//.test(i.url||"")){const a=el("a","Voir l'inspi ↗");a.href=i.url;a.target="_blank";a.rel="noopener";c.append(a)}}
+$("sortBtns").replaceChildren(...L.type.filter(t=>t!=="Divers / autre").map(t=>{const n=L.type.indexOf(t),b=el("button",ICO[n]+" "+t);b.type="button";b.style.background=COL[n%COL.length];
+ b.onclick=async()=>{const i=sq[si];if(!i)return;i.type=t;try{await tx("readwrite",s=>s.put(i))}catch(e){}si++;sortShow()};return b}));
+$("sortBtn").onclick=()=>{sq=ideas.filter(i=>i.type==="Divers / autre");si=0;if(!sq.length)return;sortShow();$("sortDlg").showModal()};
+$("sortSkip").onclick=()=>{si++;sortShow()};$("sortBack").onclick=()=>{si=Math.max(0,si-1);sortShow()};
+$("sortClose").onclick=()=>$("sortDlg").close();$("sortDlg").addEventListener("close",()=>{load()});
 $("add").onclick=()=>open(null);$("cancel").onclick=()=>$("dlg").close();
 $("gift").onchange=()=>$("whoL").hidden=!$("gift").checked;
 async function shrink(file){const bm=await createImageBitmap(file),k=Math.min(1,1200/Math.max(bm.width,bm.height)),c=el("canvas");
