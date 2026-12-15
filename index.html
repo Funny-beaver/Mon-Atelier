@@ -150,7 +150,7 @@ async function selApply(fn,msg){const ch=ideas.filter(i=>selIds.has(i.id));if(!c
 $("selType").onchange=()=>{const v=$("selType").value;$("selType").value="";if(v)selApply((i,st)=>{i.type=v;st.put(i)},n=>"Déplacer "+n+" idée(s) vers « "+v+" » ?")};
 $("selStat").onchange=()=>{const v=$("selStat").value;$("selStat").value="";if(v)selApply((i,st)=>{i.stat=v;st.put(i)})};
 $("selDel").onclick=()=>selApply((i,st)=>st.delete(i.id),n=>"Supprimer "+n+" idée(s) ? C'est définitif.");
-function render(){blocks();home(!filtering());const s=shown();$("list").replaceChildren(...s.map(card));
+function render(){blocks();const hm=!filtering();home(hm);const s=shown();$("list").replaceChildren(...(hm?[]:s.map(card)));
  $("msg").textContent=!ideas.length?"Ton atelier est vide : ajoute ta première idée avec « + Idée ».":!s.length?"Aucune idée avec ces filtres.":filtering()?s.length+" idée(s)":""}
 $("q").addEventListener("input",render);
 $("rand").onclick=()=>{const s=shown().filter(i=>i.stat!=="Fait ✅");if(!s.length){$("msg").textContent="Rien à tirer au sort avec ces filtres.";return}
