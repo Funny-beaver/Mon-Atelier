@@ -137,7 +137,10 @@ const filtering=()=>!!$("q").value||Object.values(sel).some(x=>x.size);
 function home(on){$("renBtn").hidden=!on;$("sortBtn").hidden=!on||!nDiv;$("dupBtn").hidden=!on||!nDup;$("blocks").hidden=$("secB").hidden=!on;$("back").hidden=on}
 function panel(on){$("panel").hidden=!on;$("q").setAttribute("aria-expanded",on)}
 function clearAll(){$("q").value="";Object.values(sel).forEach(x=>x.clear());chips();render()}
-$("back").onclick=$("homeBtn").onclick=()=>{panel(false);clearAll();scrollTo(0,0)};
+function goHome(){panel(false);if(selIds.size){selIds.clear();selUpdate()}clearAll();scrollTo(0,0)}
+function navSync(hm){if(!hm&&!history.state?.cat)history.pushState({cat:1},"");else if(hm&&history.state?.cat)history.back()}
+addEventListener("popstate",()=>{const d=document.querySelector("dialog[open]");if(d)d.close();goHome()});
+$("back").onclick=$("homeBtn").onclick=()=>{if(history.state?.cat)history.back();else goHome()};
 $("clear").onclick=clearAll;$("close").onclick=()=>panel(false);
 $("q").onfocus=$("q").onclick=()=>panel(true);$("q").onkeydown=e=>{if(e.key==="Enter"){panel(false);$("q").blur()}else if(e.key==="Escape")panel(false)};
 
@@ -165,11 +168,11 @@ $("renSave").onclick=async()=>{const inp=[...$("renList").querySelectorAll("inpu
  Object.entries(map).forEach(([o,nw])=>{const k=Object.keys(REN).find(k=>REN[k]===o)||o;if(nw===k)delete REN[k];else REN[k]=nw});
  try{localStorage.setItem("catRen",JSON.stringify(REN))}catch(e){}
  location.reload()};
-function render(){blocks();const hm=!filtering();home(hm);const s=shown();$("list").replaceChildren(...(hm?[]:s.map(card)));
+function render(){blocks();const hm=!filtering();home(hm);navSync(hm);const s=shown();$("list").replaceChildren(...(hm?[]:s.map(card)));
  $("msg").textContent=!ideas.length?"Ton atelier est vide : ajoute ta première idée avec « + Idée ».":!s.length?"Aucune idée avec ces filtres.":filtering()?s.length+" idée(s)":""}
 $("q").addEventListener("input",render);
 $("rand").onclick=()=>{const s=shown().filter(i=>i.stat!=="Fait ✅");if(!s.length){$("msg").textContent="Rien à tirer au sort avec ces filtres.";return}
- const i=s[Math.random()*s.length|0];panel(false);home(false);scrollTo(0,0);$("list").replaceChildren(card(i));$("msg").textContent="Et si tu faisais ça ? "};
+ const i=s[Math.random()*s.length|0];panel(false);home(false);navSync(false);scrollTo(0,0);$("list").replaceChildren(card(i));$("msg").textContent="Et si tu faisais ça ? "};
 function open(i){cur=i;$("form").reset();$("err").textContent="";$("save").disabled=false;
  for(const k of ["url","title","type","diff","time","notes","who"])$(k).value=i?.[k]||"";
  $("stat").value=i?.stat||L.stat[0];if(!i&&sel.type.size===1)$("type").value=[...sel.type][0];$("gift").checked=!!i?.gift;$("whoL").hidden=!i?.gift;
