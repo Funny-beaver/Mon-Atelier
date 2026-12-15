@@ -78,7 +78,7 @@ header h1{margin:0}
 </style>
 <script>
 const $=id=>document.getElementById(id);
-const L={type:["Argile", "Cire / bougie", "Résine", "Perles", "Couture", "Crochet", "Broderie", "Dessin / aquarelle / peinture", "Window color", "Perles Hama", "Papier / carton", "Macramé", "Jardin", "Céramique", "Divers / autre"],diff:["Facile","Moyen","Costaud"],time:["Moins d'1 h","1 à 3 h","Une journée","Un week-end ou plus"],stat:["À tester","En cours","Fait ✅"]};
+const L={type:["Argile", "Cire / bougie", "Résine", "Perles", "Couture", "Crochet", "Broderie", "Dessin / aquarelle / peinture", "Window color", "Perles Hama", "Papier / carton", "Macramé", "Jardin", "Céramique", "Recettes Halloween", "Costumes / déguisement", "Déco", "Divers / autre"],diff:["Facile","Moyen","Costaud"],time:["Moins d'1 h","1 à 3 h","Une journée","Un week-end ou plus"],stat:["À tester","En cours","Fait ✅"]};
 const opt=(sel,v,t)=>sel.add(new Option(t,v));
 for(const k of ["type","diff","time","stat"]){if(k!=="stat")opt($(k),"","À préciser");L[k].forEach(v=>opt($(k),v,v))}
 const NAMES={type:"Activité",diff:"Difficulté",time:"Temps",stat:"Statut",gift:"Cadeau"},sel={type:new Set,diff:new Set,time:new Set,stat:new Set,gift:new Set};
@@ -106,7 +106,7 @@ function card(i){const c=el("article","","c"),b=el("div","","b");
  const r=el("div","","row");
  if(/^https:\/\//.test(i.url||"")){const a=el("a","Voir l'inspi ↗");a.href=i.url;a.target="_blank";a.rel="noopener";r.append(a)}
  const e=el("button","Modifier");e.onclick=()=>open(i);r.append(e);b.append(r);c.append(b);return c}
-const ICO=["🏺", "🕯️", "💧", "📿", "🧵", "🧶", "🪡", "🎨", "🪟", "🟣", "✂️", "🪢", "🌱", "🍶", "✨"],COL=["linear-gradient(180deg,#a9d3ff,#dcecff)", "linear-gradient(180deg,#d3a8ff,#ecdcff)", "linear-gradient(180deg,#9fe0e4,#d5f3f4)", "linear-gradient(180deg,#ffc29c,#ffe3d2)", "linear-gradient(180deg,#fbc4ee,#fde6f8)", "linear-gradient(180deg,#b9efcf,#e0f8e9)", "linear-gradient(180deg,#d8f57a,#effbc4)", "linear-gradient(180deg,#ffe58a,#fff3c4)"];
+const ICO=["🏺", "🕯️", "💧", "📿", "🧵", "🧶", "🪡", "🎨", "🪟", "🟣", "✂️", "🪢", "🌱", "🍶", "🎃", "🎭", "🏡", "✨"],COL=["linear-gradient(180deg,#a9d3ff,#dcecff)", "linear-gradient(180deg,#d3a8ff,#ecdcff)", "linear-gradient(180deg,#9fe0e4,#d5f3f4)", "linear-gradient(180deg,#ffc29c,#ffe3d2)", "linear-gradient(180deg,#fbc4ee,#fde6f8)", "linear-gradient(180deg,#b9efcf,#e0f8e9)", "linear-gradient(180deg,#d8f57a,#effbc4)", "linear-gradient(180deg,#ffe58a,#fff3c4)"];
 let nDiv=0;
 function blocks(){nDiv=ideas.filter(i=>i.type==="Divers / autre").length;$("sortBtn").textContent="🗂️ Trier les « Divers / autre » ("+nDiv+")";const extra=[...new Set(ideas.map(i=>i.type).filter(t=>t&&!L.type.includes(t)))];
  $("blocks").replaceChildren(...[...L.type,...extra].map((t,n)=>{const c=ideas.filter(i=>i.type===t).length,b=el("button");b.type="button";b.style.background=COL[n%COL.length];
