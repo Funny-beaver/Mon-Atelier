@@ -39,6 +39,7 @@ label.chk{flex-wrap:wrap;max-width:100%}#imp{max-width:100%}
 .vis img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 #back{margin-bottom:8px}h2.sec{font:600 1.35rem system-ui,sans-serif;margin:12px 0 8px}</style>
 <button type="button" id="sortBtn" class="pri" hidden style="width:100%;margin:10px 0"></button>
+<button type="button" id="renBtn" hidden style="width:100%;margin:0 0 10px">✏️ Renommer les catégories</button>
 <button type="button" id="dupBtn" hidden style="width:100%;margin:0 0 10px"></button>
 <h2 class="sec" id="secB">Pioche une activité</h2><div id="blocks"></div>
 <button id="back" hidden>← Toutes les activités</button>
@@ -51,6 +52,7 @@ label.chk{flex-wrap:wrap;max-width:100%}#imp{max-width:100%}
 <style>#sortDlg{padding:12px}#sortDlg .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#sortCard{display:grid;gap:6px;overflow-wrap:anywhere;min-height:120px}#sortCard img{width:100%;max-height:28vh;object-fit:contain;border-radius:12px;background:#fff}#sortCard h2{font-size:1.05rem;margin:0}#sortCard p{margin:0;color:var(--mut);font-size:.9rem;white-space:pre-wrap;max-height:5.5em;overflow:auto}#sortBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}#sortBtns button{padding:8px;color:#25163a;border:0;font-weight:600;font-size:.88rem}</style>
 <style>#dupDlg{padding:12px}#dupDlg .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#dupList{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dup{display:grid;gap:6px;align-content:start;overflow-wrap:anywhere;font-size:.85rem}.dup img{width:100%;height:150px;object-fit:cover;border-radius:12px}.dup h2{font-size:.95rem;margin:0}.dup small{color:var(--mut)}</style>
 <style>.c{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;position:relative}.c.sel{outline:4px solid #e8457c;outline-offset:-4px}.c.sel::after{content:"✓";position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:#e8457c;color:#fff;font:700 18px/30px sans-serif;text-align:center}body.selm #add,body.selm #rand{display:none}#selBar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 16px #0003}#selBar[hidden]{display:none}#selBar select{max-width:42vw}body.selm #list{padding-bottom:90px}</style>
+<dialog id="renDlg"><div class="top"><b>Renommer les catégories</b><button type="button" id="renClose">Fermer</button></div><div id="renList"></div><p id="renErr" style="color:#c0123c"></p><button type="button" class="pri" id="renSave" style="width:100%">Enregistrer</button></dialog>
 <dialog id="dupDlg"><div class="top"><b id="dupCount"></b><button type="button" id="dupClose">Fermer</button></div><div id="dupList"></div><div class="top" style="margin-top:10px"><button type="button" id="dupBoth">Garder les deux</button></div></dialog>
 <dialog id="sortDlg"><div class="top"><b id="sortCount"></b><button type="button" id="sortClose">Fermer</button></div><div id="sortCard"></div><div id="sortBtns"></div><div class="top"><button type="button" id="sortBack">← Retour</button><button type="button" id="sortSkip">Passer →</button></div></dialog>
 <dialog id="dlg"><form id="form">
@@ -85,13 +87,15 @@ header h1{margin:0}
 <script>
 const $=id=>document.getElementById(id);
 const L={type:["Argile", "Cire / bougie", "Résine", "Perles", "Couture", "Crochet", "Broderie", "Dessin / aquarelle / peinture", "Window color", "Perles Hama", "Papier / carton", "Macramé", "Jardin", "Céramique", "Recettes Halloween", "Costumes / déguisement", "Déco", "Rangement", "Cure pipe", "Bois", "Divers / autre"],diff:["Facile","Moyen","Costaud"],time:["Moins d'1 h","1 à 3 h","Une journée","Un week-end ou plus"],stat:["À tester","En cours","Fait ✅"]};
+let REN={};try{REN=JSON.parse(localStorage.getItem("catRen")||"{}")||{}}catch(e){}
+L.type=L.type.map(t=>REN[t]||t);
 const opt=(sel,v,t)=>sel.add(new Option(t,v));
 for(const k of ["type","diff","time","stat"]){if(k!=="stat")opt($(k),"","À préciser");L[k].forEach(v=>opt($(k),v,v))}
 const NAMES={type:"Activité",diff:"Difficulté",time:"Temps",stat:"Statut",gift:"Cadeau"},sel={type:new Set,diff:new Set,time:new Set,stat:new Set,gift:new Set};
 let ideas=[],cur=null,idb;
 const done=r=>new Promise((ok,ko)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 const tx=(mode,fn)=>new Promise((ok,ko)=>{const t=idb.transaction("ideas",mode),r=fn(t.objectStore("ideas"));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>ko(t.error)});
-async function load(){ideas=(await tx("readonly",s=>s.getAll())).sort((a,b)=>b.created-a.created);chips();render()}
+async function load(){ideas=(await tx("readonly",s=>s.getAll())).sort((a,b)=>b.created-a.created);const st=ideas.filter(i=>REN[i.type]);if(st.length){st.forEach(i=>i.type=REN[i.type]);await tx("readwrite",s=>{st.forEach(i=>s.put(i))})}chips();render()}
 function chips(){const extra=[...new Set(ideas.map(i=>i.type).filter(t=>t&&!L.type.includes(t)))],who=[...new Set(ideas.filter(i=>i.gift&&i.who).map(i=>i.who))].sort();
  const V={type:[...L.type,...extra],diff:L.diff,time:L.time,stat:L.stat,gift:["*",...who.map(w=>"="+w)]};
  $("groups").replaceChildren(...Object.keys(NAMES).map(k=>{const f=el("fieldset");f.append(el("legend",NAMES[k]));
@@ -130,7 +134,7 @@ function blocks(){nDup=dups().length;$("dupBtn").textContent="🧹 Chercher les 
   b.append(el("b",t),el("small",c+(c>1?" idées":" idée")),v);
   b.onclick=()=>{sel.type=new Set([t]);chips();render();scrollTo(0,0)};return b}))}
 const filtering=()=>!!$("q").value||Object.values(sel).some(x=>x.size);
-function home(on){$("sortBtn").hidden=!on||!nDiv;$("dupBtn").hidden=!on||!nDup;$("blocks").hidden=$("secB").hidden=!on;$("back").hidden=on}
+function home(on){$("renBtn").hidden=!on;$("sortBtn").hidden=!on||!nDiv;$("dupBtn").hidden=!on||!nDup;$("blocks").hidden=$("secB").hidden=!on;$("back").hidden=on}
 function panel(on){$("panel").hidden=!on;$("q").setAttribute("aria-expanded",on)}
 function clearAll(){$("q").value="";Object.values(sel).forEach(x=>x.clear());chips();render()}
 $("back").onclick=$("homeBtn").onclick=()=>{panel(false);clearAll();scrollTo(0,0)};
@@ -150,6 +154,17 @@ async function selApply(fn,msg){const ch=ideas.filter(i=>selIds.has(i.id));if(!c
 $("selType").onchange=()=>{const v=$("selType").value;$("selType").value="";if(v)selApply((i,st)=>{i.type=v;st.put(i)},n=>"Déplacer "+n+" idée(s) vers « "+v+" » ?")};
 $("selStat").onchange=()=>{const v=$("selStat").value;$("selStat").value="";if(v)selApply((i,st)=>{i.stat=v;st.put(i)})};
 $("selDel").onclick=()=>selApply((i,st)=>st.delete(i.id),n=>"Supprimer "+n+" idée(s) ? C'est définitif.");
+
+$("renBtn").onclick=()=>{$("renErr").textContent="";$("renList").replaceChildren(...L.type.map((t,n)=>{if(t==="Divers / autre")return document.createDocumentFragment();const r=el("label",ICO[n]+" ");const x=el("input");x.value=t;x.dataset.old=t;x.maxLength=40;x.style.cssText="width:100%;margin:2px 0 8px";r.append(x);return r}));$("renDlg").showModal()};
+$("renClose").onclick=()=>$("renDlg").close();
+$("renSave").onclick=async()=>{const inp=[...$("renList").querySelectorAll("input")],ch=inp.filter(x=>x.value.trim()!==x.dataset.old);if(!ch.length){$("renDlg").close();return}
+ const all=L.type.map(t=>{const x=inp.find(y=>y.dataset.old===t);return x?x.value.trim():t});
+ if(ch.some(x=>!x.value.trim())||new Set(all.map(a=>a.toLowerCase())).size!==all.length){$("renErr").textContent="Chaque nom doit être rempli et différent des autres.";return}
+ const map={};ch.forEach(x=>{map[x.dataset.old]=x.value.trim()});
+ try{const all2=await tx("readonly",s=>s.getAll());await tx("readwrite",s=>{all2.filter(i=>map[i.type]).forEach(i=>{i.type=map[i.type];s.put(i)})})}catch(e){$("renErr").textContent="Échec, réessaie.";return}
+ Object.entries(map).forEach(([o,nw])=>{const k=Object.keys(REN).find(k=>REN[k]===o)||o;if(nw===k)delete REN[k];else REN[k]=nw});
+ try{localStorage.setItem("catRen",JSON.stringify(REN))}catch(e){}
+ location.reload()};
 function render(){blocks();const hm=!filtering();home(hm);const s=shown();$("list").replaceChildren(...(hm?[]:s.map(card)));
  $("msg").textContent=!ideas.length?"Ton atelier est vide : ajoute ta première idée avec « + Idée ».":!s.length?"Aucune idée avec ces filtres.":filtering()?s.length+" idée(s)":""}
 $("q").addEventListener("input",render);
