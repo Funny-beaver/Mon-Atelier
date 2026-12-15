@@ -45,9 +45,12 @@ label.chk{flex-wrap:wrap;max-width:100%}#imp{max-width:100%}
 <p id="msg">Chargement…</p>
 <style>#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.c{background:var(--card);border:2px solid var(--line);border-radius:12px;box-shadow:5px 5px 0 var(--line);overflow:hidden;display:flex;flex-direction:column}.c img{width:100%;height:170px;object-fit:cover}.b{padding:12px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.b h2{font-size:1.05rem;margin:0}.b p{margin:0;color:var(--mut);white-space:pre-wrap}.tags{display:flex;flex-wrap:wrap;gap:4px}.tags span{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.b a{color:var(--acc);font-weight:600}</style>
 <div id="list"></div>
+<div id="selBar" hidden><b id="selN"></b><button type="button" id="selAll">Tout</button><select id="selType"><option value="">Catégorie…</option></select><select id="selStat"><option value="">Statut…</option></select><button type="button" id="selDel">🗑️</button><button type="button" id="selX">✕</button></div>
+
 <style>dialog{width:min(520px,94vw);max-height:92vh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px}dialog::backdrop{background:#0008}form{display:grid;gap:10px}label{display:grid;gap:4px;font-size:.9rem;color:var(--mut)}label.chk{display:flex;gap:8px;align-items:center}#err{color:var(--acc);margin:0}</style>
 <style>#sortDlg{padding:12px}#sortDlg .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#sortCard{display:grid;gap:6px;overflow-wrap:anywhere;min-height:120px}#sortCard img{width:100%;max-height:28vh;object-fit:contain;border-radius:12px;background:#fff}#sortCard h2{font-size:1.05rem;margin:0}#sortCard p{margin:0;color:var(--mut);font-size:.9rem;white-space:pre-wrap;max-height:5.5em;overflow:auto}#sortBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}#sortBtns button{padding:8px;color:#25163a;border:0;font-weight:600;font-size:.88rem}</style>
 <style>#dupDlg{padding:12px}#dupDlg .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#dupList{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dup{display:grid;gap:6px;align-content:start;overflow-wrap:anywhere;font-size:.85rem}.dup img{width:100%;height:150px;object-fit:cover;border-radius:12px}.dup h2{font-size:.95rem;margin:0}.dup small{color:var(--mut)}</style>
+<style>.c{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;position:relative}.c.sel{outline:4px solid #e8457c;outline-offset:-4px}.c.sel::after{content:"✓";position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:#e8457c;color:#fff;font:700 18px/30px sans-serif;text-align:center}body.selm #add,body.selm #rand{display:none}#selBar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 16px #0003}#selBar[hidden]{display:none}#selBar select{max-width:42vw}body.selm #list{padding-bottom:90px}</style>
 <dialog id="dupDlg"><div class="top"><b id="dupCount"></b><button type="button" id="dupClose">Fermer</button></div><div id="dupList"></div><div class="top" style="margin-top:10px"><button type="button" id="dupBoth">Garder les deux</button></div></dialog>
 <dialog id="sortDlg"><div class="top"><b id="sortCount"></b><button type="button" id="sortClose">Fermer</button></div><div id="sortCard"></div><div id="sortBtns"></div><div class="top"><button type="button" id="sortBack">← Retour</button><button type="button" id="sortSkip">Passer →</button></div></dialog>
 <dialog id="dlg"><form id="form">
@@ -108,7 +111,13 @@ function card(i){const c=el("article","","c"),b=el("div","","b");
  if(i.notes)b.append(el("p",i.notes));
  const r=el("div","","row");
  if(/^https:\/\//.test(i.url||"")){const a=el("a","Voir l'inspi ↗");a.href=i.url;a.target="_blank";a.rel="noopener";r.append(a)}
- const e=el("button","Modifier");e.onclick=()=>open(i);r.append(e);b.append(r);c.append(b);return c}
+ const e=el("button","Modifier");e.onclick=()=>open(i);r.append(e);b.append(r);c.append(b);
+ c.classList.toggle("sel",selIds.has(i.id));let tm,x0,y0,lp=false;
+ c.addEventListener("pointerdown",ev=>{lp=false;x0=ev.clientX;y0=ev.clientY;clearTimeout(tm);tm=setTimeout(()=>{lp=true;selIds.add(i.id);c.classList.add("sel");selUpdate()},500)});
+ const cancel=()=>clearTimeout(tm);c.addEventListener("pointerup",cancel);c.addEventListener("pointercancel",cancel);c.addEventListener("pointermove",ev=>{if(Math.abs(ev.clientX-x0)+Math.abs(ev.clientY-y0)>12)cancel()});
+ c.addEventListener("contextmenu",ev=>ev.preventDefault());
+ c.addEventListener("click",ev=>{if(lp){lp=false;ev.preventDefault();ev.stopPropagation();return}if(!selIds.size)return;ev.preventDefault();ev.stopPropagation();selIds.has(i.id)?selIds.delete(i.id):selIds.add(i.id);c.classList.toggle("sel",selIds.has(i.id));selUpdate()},true);
+ return c}
 const ICO=["🏺", "🕯️", "💧", "📿", "🧵", "🧶", "🪡", "🎨", "🪟", "🟣", "✂️", "🪢", "🌱", "🍶", "🎃", "🎭", "🏡", "🧺", "🐛", "✨"],COL=["linear-gradient(180deg,#a9d3ff,#dcecff)", "linear-gradient(180deg,#d3a8ff,#ecdcff)", "linear-gradient(180deg,#9fe0e4,#d5f3f4)", "linear-gradient(180deg,#ffc29c,#ffe3d2)", "linear-gradient(180deg,#fbc4ee,#fde6f8)", "linear-gradient(180deg,#b9efcf,#e0f8e9)", "linear-gradient(180deg,#d8f57a,#effbc4)", "linear-gradient(180deg,#ffe58a,#fff3c4)"];
 const dkey=i=>{const m=(i.imgUrl||"").match(/\/([0-9a-f]{32})\.jpg/);return m?m[1]:(i.url||"")};
 const ign=()=>{try{return new Set(JSON.parse(localStorage.getItem("dupIgn")||"[]"))}catch(e){return new Set}};
@@ -127,6 +136,20 @@ function clearAll(){$("q").value="";Object.values(sel).forEach(x=>x.clear());chi
 $("back").onclick=$("homeBtn").onclick=()=>{panel(false);clearAll();scrollTo(0,0)};
 $("clear").onclick=clearAll;$("close").onclick=()=>panel(false);
 $("q").onfocus=$("q").onclick=()=>panel(true);$("q").onkeydown=e=>{if(e.key==="Enter"){panel(false);$("q").blur()}else if(e.key==="Escape")panel(false)};
+
+const selIds=new Set();
+function selUpdate(){document.body.classList.toggle("selm",selIds.size>0);$("selBar").hidden=!selIds.size;$("selN").textContent=selIds.size+" sél."}
+function selClear(){selIds.clear();selUpdate();render()}
+$("selType").append(...L.type.map(t=>{const o=el("option",t);o.value=t;return o}));
+$("selStat").append(...L.stat.map(t=>{const o=el("option",t);o.value=t;return o}));
+$("selX").onclick=selClear;
+$("selAll").onclick=()=>{shown().forEach(i=>selIds.add(i.id));selUpdate();render()};
+async function selApply(fn,msg){const ch=ideas.filter(i=>selIds.has(i.id));if(!ch.length)return;if(msg&&!confirm(msg(ch.length)))return;
+ try{await tx("readwrite",st=>{ch.forEach(i=>fn(i,st))});}catch(e){$("msg").textContent="Échec, réessaie.";return}
+ selIds.clear();selUpdate();await load()}
+$("selType").onchange=()=>{const v=$("selType").value;$("selType").value="";if(v)selApply((i,st)=>{i.type=v;st.put(i)},n=>"Déplacer "+n+" idée(s) vers « "+v+" » ?")};
+$("selStat").onchange=()=>{const v=$("selStat").value;$("selStat").value="";if(v)selApply((i,st)=>{i.stat=v;st.put(i)})};
+$("selDel").onclick=()=>selApply((i,st)=>st.delete(i.id),n=>"Supprimer "+n+" idée(s) ? C'est définitif.");
 function render(){blocks();home(!filtering());const s=shown();$("list").replaceChildren(...s.map(card));
  $("msg").textContent=!ideas.length?"Ton atelier est vide : ajoute ta première idée avec « + Idée ».":!s.length?"Aucune idée avec ces filtres.":s.length+" idée(s)"}
 $("q").addEventListener("input",render);
